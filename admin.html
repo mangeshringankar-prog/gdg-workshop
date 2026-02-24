@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AirGuard - Admin Panel</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body class="admin-body">
+    <!-- Admin Login Gate -->
+    <div id="adminLoginGate" class="admin-auth-overlay">
+        <div class="admin-auth-card">
+            <div class="logo">
+                <svg viewBox="0 0 24 24" class="leaf-icon">
+                    <path fill="currentColor"
+                        d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z">
+                    </path>
+                </svg>
+                <h1>AirGuard Admin</h1>
+            </div>
+            <p>Authorized personnel only. Please enter your terminal password.</p>
+            <div class="terminal-input-group">
+                <span class="prompt">></span>
+                <input type="password" id="adminPassInput" placeholder="Enter Password" autofocus>
+            </div>
+            <p id="loginError" class="error-msg hidden">Access Denied: Invalid Authentication Token</p>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard (Initially Hidden) -->
+    <div id="adminDashboard" class="admin-dashboard hidden">
+        <aside class="admin-sidebar">
+            <div class="sidebar-header">
+                <h2>Control Center</h2>
+                <span class="status-badge live">System Online</span>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-tab="overview">Dashboard</button>
+                <button class="nav-item" data-tab="sensors">Sensors</button>
+                <button class="nav-item" data-tab="analytics">Analytics</button>
+                <button class="nav-item" data-tab="settings">System</button>
+            </nav>
+            <button id="adminLogout" class="admin-logout-btn">Shutdown Session</button>
+        </aside>
+
+        <main class="admin-content">
+            <header class="content-header">
+                <h1>Platform Overview</h1>
+                <div class="admin-user-info">
+                    <span style="font-size: 13px; opacity: 0.8;">mangeshringakar@gmail.com</span>
+                    <div class="admin-avatar">M</div>
+                </div>
+            </header>
+
+            <div class="dashboard-stats">
+                <div class="stat-card">
+                    <span class="stat-label">Total Sensors</span>
+                    <span class="stat-value">1,284</span>
+                    <span class="stat-change positive">+12 today</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Active Users</span>
+                    <span class="stat-value">45.2K</span>
+                    <span class="stat-change positive">↑ 4.2%</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">System Load</span>
+                    <span class="stat-value">22%</span>
+                    <div class="load-bar">
+                        <div class="load-progress" style="width: 22%"></div>
+                    </div>
+                </div>
+            </div>
+
+            <section class="admin-section">
+                <div class="section-header">
+                    <h2>Live Sensor Network</h2>
+                    <button class="small-btn">Export Data</button>
+                </div>
+                <div class="sensor-table-container">
+                    <table class="sensor-table">
+                        <thead>
+                            <tr>
+                                <th>Station ID</th>
+                                <th>Location</th>
+                                <th>AQI</th>
+                                <th>Status</th>
+                                <th>uptime</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sensorTableBody">
+                            <!-- Populated by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AirGuard - Real-time Air Quality Map</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="logo" id="logoHome">
+                <svg viewBox="0 0 24 24" class="leaf-icon">
+                    <path fill="currentColor"
+                        d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z">
+                    </path>
+                </svg>
+                <h1>AirGuard</h1>
+            </div>
+            <div class="header-actions">
+                <button class="auth-btn" id="headerLoginBtn">Login</button>
+                <div class="profile-icon hidden" id="headerProfileBtn">
+                    <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Mangesh" alt="Profile">
+                </div>
+            </div>
+        </header>
+
+        <!-- Home View -->
+        <div id="homeView" class="view active">
+            <main class="content">
+                <div class="search-container">
+                    <input type="text" placeholder="Search for area (e.g. Pune, Mumbai)" id="areaSearch">
+                    <button id="locateMeBtn" title="Use Current Location">📍</button>
+                    <button id="searchBtn">🔍</button>
+                </div>
+
+                <div class="main-layout">
+                    <!-- Map Section -->
+                    <section class="map-section">
+                        <h2 class="section-title">Air Quality Map</h2>
+
+                        <div class="aqi-legend">
+                            <button class="legend-item active" data-range="good">Good</button>
+                            <button class="legend-item" data-range="moderate">Moderate</button>
+                            <button class="legend-item" data-range="poor">Poor</button>
+                            <button class="legend-item" data-range="hazardous">Hazardous</button>
+                            <div class="legend-bar"></div>
+                        </div>
+
+                        <div class="map-view" id="mapDisplay">
+                            <!-- Processing Overlay -->
+                            <div class="processing-overlay" id="processingOverlay">
+                                <div class="loader-ring"></div>
+                                <p id="processingStatus">Analyzing Location...</p>
+                                <span class="station-id" id="stationIdDisplay">Station ID: ----</span>
+                            </div>
+
+                            <div class="live-badge">
+                                <div class="live-dot"></div>
+                                Live
+                            </div>
+                            <div id="map" class="map-base"></div>
+
+                            <!-- Search Center Pin (Hidden, used as dynamic overlay if needed or replaced by Leaflet marker) -->
+                            <div class="pin pin-hazardous central hidden" id="centralPin" style="top: 50%; left: 50%;">
+                                <span class="aqi-number" id="centralAqi">215</span>
+                                <div class="pin-info">
+                                    <span id="areaName">Hazardous - City Center</span>
+                                    <div class="monitoring-center" id="monitoringCenter">Center ID: -</div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <div class="info-section">
+                        <!-- Area Details Information -->
+                        <section class="area-details-section" id="areaDetails">
+                            <div class="area-header">
+                                <h2 id="detailAreaName"> पुणे (Pune) </h2>
+                                <div class="detail-aqi-badge" id="detailAqiBadge">
+                                    <span class="label">AQI</span>
+                                    <span class="value" id="detailAqiValue">215</span>
+                                </div>
+                            </div>
+
+                            <div class="weather-brief" id="weatherBrief">
+                                <div class="weather-item">
+                                    <span class="weather-icon" id="weatherIcon">☀️</span>
+                                    <span class="weather-temp" id="weatherTemp">--°C</span>
+                                </div>
+                                <div class="weather-details">
+                                    <span id="weatherCondition">Clear Sky</span>
+                                    <span class="weather-meta">Humidity: <span id="weatherHumidity">--%</span></span>
+                                </div>
+                            </div>
+
+                            <div class="area-image-container">
+                                <img src="https://images.unsplash.com/photo-1595841696662-54093a02a6c0?auto=format&fit=crop&q=80&w=800"
+                                    alt="Area Image" id="areaDetailImg">
+                                <div class="image-overlay"></div>
+                            </div>
+
+                            <div class="area-info-text">
+                                <p id="areaDescription">Real-time air quality monitoring for this location. Analyzing
+                                    satellite data and ground sensors.</p>
+                            </div>
+                        </section>
+
+                        <!-- Alert Section -->
+                        <section class="alert-container">
+                            <div class="alert-box" id="aqiAlert">
+                                <div class="alert-icon">⚠️</div>
+                                <div class="alert-text" id="alertMsg">
+                                    <strong>ALERT:</strong> Air Quality is Poor. Avoid outdoor activity
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Health Guidance -->
+                        <section class="guidance-section">
+                            <div class="guidance-card">
+                                <h3>Health Guidance</h3>
+                                <ol class="guidance-list" id="guidanceList">
+                                    <li>Wear a protective mask.</li>
+                                    <li>Close windows & use air purifier.</li>
+                                    <li>Avoid jogging outdoors.</li>
+                                </ol>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+            </main>
+        </div>
+
+        <!-- Login View -->
+        <div id="loginView" class="view">
+            <div class="auth-container">
+                <h2>Welcome Back</h2>
+                <p>Login to track your local air quality</p>
+                <form class="auth-form" id="loginForm">
+                    <div class="input-group">
+                        <label>Email</label>
+                        <input type="email" placeholder="Enter your email" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Password</label>
+                        <input type="password" placeholder="Enter password" required>
+                    </div>
+                    <button type="submit" class="primary-btn">Login</button>
+                </form>
+                <p class="auth-switch">Don't have an account? <span id="toSignup">Sign Up</span></p>
+                <div class="admin-entry">
+                    <p>System Administrator? <a href="admin.html" class="admin-link">Admin Portal</a></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Signup View -->
+        <div id="signupView" class="view">
+            <div class="auth-container">
+                <h2>Create Account</h2>
+                <p>Join the AirGuard community</p>
+                <form class="auth-form" id="signupForm">
+                    <div class="input-group">
+                        <label>Full Name</label>
+                        <input type="text" placeholder="Enter full name" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Email</label>
+                        <input type="email" placeholder="Enter your email" required>
+                    </div>
+                    <div class="input-group">
+                        <label>Password</label>
+                        <input type="password" placeholder="Min 8 characters" required>
+                    </div>
+                    <button type="submit" class="primary-btn">Sign Up</button>
+                </form>
+                <p class="auth-switch">Already have an account? <span id="toLogin">Login</span></p>
+            </div>
+        </div>
+
+        <!-- Profile View -->
+        <div id="profileView" class="view">
+            <div class="profile-container">
+                <div class="profile-card">
+                    <div class="profile-header">
+                        <img src="https://api.dicebear.com/7.x/avataaars/svg?seed=Mangesh" alt="User"
+                            class="large-avatar">
+                        <h3>Mangesh Ringakar</h3>
+                        <p>mangeshringakar@gmail.com</p>
+                    </div>
+                    <div class="profile-stats">
+                        <div class="stat">
+                            <span class="stat-val">12</span>
+                            <span class="stat-label">Alerts</span>
+                        </div>
+                        <div class="stat">
+                            <span class="stat-val">Good</span>
+                            <span class="stat-label">Last AQI</span>
+                        </div>
+                    </div>
+                    <div class="profile-actions">
+                        <button class="outline-btn">Settings</button>
+                        <button class="danger-btn" id="logoutBtn">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- AI Chat Widget -->
+        <div id="aiChatWidget" class="ai-chat-widget">
+            <button id="aiChatToggle" class="ai-chat-toggle" title="Ask AirGuard AI">
+                <svg viewBox="0 0 24 24" class="ai-icon">
+                    <path fill="currentColor"
+                        d="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4M12,6A6,6 0 0,1 18,12A6,6 0 0,1 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6M12,8A4,4 0 0,0 8,12A4,4 0 0,0 12,16A4,4 0 0,0 16,12A4,4 0 0,0 12,8Z" />
+                </svg>
+            </button>
+            <div id="aiChatWindow" class="ai-chat-window hidden">
+                <div class="chat-header">
+                    <div class="chat-title">
+                        <svg viewBox="0 0 24 24" class="ai-icon-small">
+                            <path fill="currentColor"
+                                d="M12,2A10,10 0 0,1 22,12A10,10 0 0,1 12,22A10,10 0 0,1 2,12A10,10 0 0,1 12,2M12,4A8,8 0 0,0 4,12A8,8 0 0,0 12,20A8,8 0 0,0 20,12A8,8 0 0,0 12,4M12,6A6,6 0 0,1 18,12A6,6 0 0,1 12,18A6,6 0 0,1 6,12A6,6 0 0,1 12,6M12,8A4,4 0 0,0 8,12A4,4 0 0,0 12,16A4,4 0 0,0 16,12A4,4 0 0,0 12,8Z" />
+                        </svg>
+                        <span>AirGuard AI</span>
+                    </div>
+                    <button id="closeChat" class="close-btn">&times;</button>
+                </div>
+                <div id="chatMessages" class="chat-messages">
+                    <div class="message ai-message">
+                        Hello! I'm your AirGuard assistant. How can I help you today?
+                    </div>
+                </div>
+                <div class="chat-input-area">
+                    <input type="text" id="chatInput" placeholder="Ask me anything..." autocomplete="off">
+                    <button id="sendChatBtn">
+                        <svg viewBox="0 0 24 24" class="send-icon">
+                            <path fill="currentColor" d="M2,21L23,12L2,3V10L17,12L2,14V21Z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer Banner -->
+        <footer class="app-footer">
+            <div class="footer-banner">
+                <svg viewBox="0 0 24 24" class="leaf-icon small">
+                    <path fill="currentColor"
+                        d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z">
+                    </path>
+                </svg>
+                <span>Together, we can breathe cleaner air.</span>
+                <svg viewBox="0 0 24 24" class="leaf-icon small">
+                    <path fill="currentColor"
+                        d="M17,8C8,10 5.9,16.17 3.82,21.34L5.71,22L6.66,19.7C7.14,19.87 7.64,20 8,20C19,20 22,3 22,3C21,5 14,5.25 9,6.25C4,7.25 2,11.5 2,13.5C2,15.5 3.75,17.25 3.75,17.25C7,8 17,8 17,8Z">
+                    </path>
+                </svg>
+            </div>
+        </footer>
+    </div>
+    <script src="main.js"></script>
+</body>
+
+</html>
