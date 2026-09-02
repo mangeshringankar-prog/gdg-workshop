@@ -108,7 +108,7 @@ body {
 
 .auth-btn {
     background: rgba(255, 255, 255, 0.15);
-    backdrop-filter: blur(5px);
+
     border: 1px solid rgba(255, 255, 255, 0.3);
     color: white;
     padding: 8px 20px;
@@ -378,6 +378,65 @@ body {
     border-color: #ddd;
 }
 
+/* Profile Menu Styles */
+.profile-menu {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 24px;
+    text-align: left;
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    padding: 16px;
+    background: white;
+    border: none;
+    border-bottom: 1px solid #f0f0f0;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 100%;
+    font-family: inherit;
+}
+
+.menu-item:hover {
+    background: #f9fafb;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.menu-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: rgba(85, 196, 158, 0.1);
+    color: var(--primary-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 16px;
+}
+
+.menu-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.menu-text {
+    flex: 1;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-color);
+}
+
+.menu-arrow {
+    font-size: 20px;
+    color: #a0aec0;
+    font-weight: 400;
+}
+
 .danger-btn {
     padding: 14px;
     border: none;
@@ -559,7 +618,7 @@ body {
     width: 100%;
     height: 100%;
     background: rgba(0, 0, 0, 0.7);
-    backdrop-filter: blur(10px);
+
     z-index: 100;
     display: none;
     flex-direction: column;
@@ -818,7 +877,7 @@ body {
     top: 16px;
     right: 16px;
     background: rgba(0, 0, 0, 0.4);
-    backdrop-filter: blur(8px);
+
     color: white;
     padding: 6px 12px;
     border-radius: 20px;
@@ -938,9 +997,35 @@ body {
         margin-right: auto;
     }
 
-    .view {
-        padding: 0 40px 40px;
+    /* Isolated View Mode Adjustments (Desktop) */
+    #homeView.mode-aqi .main-layout,
+    #homeView.mode-tips .main-layout,
+    #homeView.mode-map .main-layout {
+        grid-template-columns: 1fr;
+        max-width: 600px;
+        margin: 0 auto;
     }
+}
+
+/* Isolated View Modes */
+#homeView.mode-aqi .map-section,
+#homeView.mode-aqi .guidance-section,
+#homeView.mode-aqi .weather-brief {
+    display: none !important;
+}
+
+#homeView.mode-tips .map-section,
+#homeView.mode-tips .area-details-section,
+#homeView.mode-tips .alert-container {
+    display: none !important;
+}
+
+#homeView.mode-map .info-section {
+    display: none !important;
+}
+
+.view {
+    padding: 0 40px 40px;
 }
 
 @media (min-width: 1024px) {

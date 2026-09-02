@@ -18,6 +18,12 @@ document.addEventListener('DOMContentLoaded', () => {
     const signupForm = document.getElementById('signupForm');
     const logoutBtn = document.getElementById('logoutBtn');
 
+    // Profile Menu Items
+    const menuCurrentAqi = document.getElementById('menuCurrentAqi');
+    const menuHealthTips = document.getElementById('menuHealthTips');
+    const menuAirQualityMap = document.getElementById('menuAirQualityMap');
+    const menuSettings = document.getElementById('menuSettings');
+
     const areaSearch = document.getElementById('areaSearch');
     const searchBtn = document.getElementById('searchBtn');
     const locateMeBtn = document.getElementById('locateMeBtn');
@@ -68,6 +74,14 @@ document.addEventListener('DOMContentLoaded', () => {
             v.classList.remove('active');
         });
 
+        // Always remove mode classes when switching views to ensure clean state
+        if (viewId === 'home') {
+            // Keep the mode if we are specifically navigating to one, 
+            // but the click handlers will manage adding them back.
+        } else {
+            views.home.classList.remove('mode-aqi', 'mode-tips', 'mode-map');
+        }
+
         // Timeout to allow display:block from CSS to apply before opacity/transform transitions
         setTimeout(() => {
             views[viewId].classList.add('active');
@@ -79,7 +93,16 @@ document.addEventListener('DOMContentLoaded', () => {
     // Auth Actions
     headerLoginBtn.addEventListener('click', () => showView('login'));
     headerProfileBtn.addEventListener('click', () => showView('profile'));
-    logoHome.addEventListener('click', () => showView('home'));
+
+    // Logo Click (Reset Dashboard)
+    logoHome.addEventListener('click', () => {
+        // Reset any isolated view modes
+        views.home.classList.remove('mode-aqi', 'mode-tips', 'mode-map');
+        if (map) {
+            setTimeout(() => map.invalidateSize(), 300);
+        }
+        showView('home');
+    });
 
     toSignup.addEventListener('click', () => showView('signup'));
     toLogin.addEventListener('click', () => showView('login'));
@@ -88,23 +111,59 @@ document.addEventListener('DOMContentLoaded', () => {
         e.preventDefault();
         currentUser = { name: 'Mangesh Ringakar', email: 'mangeshringakar@gmail.com' };
         updateAuthState();
-        showView('home');
-        alert('Logged in successfully!');
+        showView('profile');
     });
 
     signupForm.addEventListener('submit', (e) => {
         e.preventDefault();
         currentUser = { name: 'New User', email: 'user@example.com' };
         updateAuthState();
-        showView('home');
-        alert('Account created successfully!');
+        showView('profile');
     });
 
     logoutBtn.addEventListener('click', () => {
         currentUser = null;
         updateAuthState();
-        showView('home');
+        showView('login');
     });
+
+    // Profile Menu Navigation
+    if (menuCurrentAqi) {
+        menuCurrentAqi.addEventListener('click', () => {
+            views.home.classList.remove('mode-tips', 'mode-map');
+            views.home.classList.add('mode-aqi');
+            showView('home');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+
+    if (menuHealthTips) {
+        menuHealthTips.addEventListener('click', () => {
+            views.home.classList.remove('mode-aqi', 'mode-map');
+            views.home.classList.add('mode-tips');
+            showView('home');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+
+    if (menuAirQualityMap) {
+        menuAirQualityMap.addEventListener('click', () => {
+            views.home.classList.remove('mode-aqi', 'mode-tips');
+            views.home.classList.add('mode-map');
+            showView('home');
+            // Trigger map resize since its container size might change drastically
+            if (map) {
+                setTimeout(() => map.invalidateSize(), 300);
+            }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+    }
+
+    if (menuSettings) {
+        menuSettings.addEventListener('click', () => {
+            alert('Settings page coming soon!');
+        });
+    }
 
     function updateAuthState() {
         if (currentUser) {
@@ -182,7 +241,10 @@ document.addEventListener('DOMContentLoaded', () => {
         processingOverlay.classList.add('active');
 
         // Phase 1: Analyzing Location
-        const stationId = 'STN-' + Math.floor(Math.random() * 9000 + 1000);
+        const areaRef = area.split(',')[0].trim();
+        const regionCode = area.includes(',') ? area.split(',').pop().trim().substring(0, 2).toUpperCase() : area.substring(0, 2).toUpperCase();
+        const stationId = `AQI-${regionCode}-${Math.floor(Math.random() * 900 + 100)}`;
+
         stationIdDisplay.innerText = `Station ID: ${stationId}`;
         processingStatus.innerText = 'Analyzing Location Data...';
         await new Promise(r => setTimeout(r, 800));
@@ -463,8 +525,26 @@ document.addEventListener('DOMContentLoaded', () => {
         if (e.key === 'Enter') handleChat();
     });
 
-    // Initial "Current Location" Zoom
-    setTimeout(() => {
-        simulateAQIFetch('Pune (Current Location)');
-    }, 1000);
+    // Startup Sequence
+    async function detectStartupLocation() {
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    const lat = position.coords.latitude;
+                    const lng = position.coords.longitude;
+                    simulateAQIFetch('Your Current Location', lat, lng);
+                },
+                (error) => {
+                    console.warn('Geolocation denied or failed, falling back to default.', error);
+                    simulateAQIFetch('Pune (Default Location)', 18.5204, 73.8567);
+                },
+                { timeout: 5000 }
+            );
+        } else {
+            simulateAQIFetch('Pune (Default Location)', 18.5204, 73.8567);
+        }
+    }
+
+    // Initial Load
+    detectStartupLocation();
 });

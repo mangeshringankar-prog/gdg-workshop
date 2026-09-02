@@ -45,20 +45,27 @@ document.addEventListener('DOMContentLoaded', () => {
     // Dashboard Logic
     function initDashboard() {
         populateSensorTable();
+        populateActivityLog();
         // Simulation of live data updates
         setInterval(updateStats, 3000);
     }
 
     function populateSensorTable() {
-        const locations = ['Mumbai Central', 'Pune North', 'Delhi NCR', 'Bangalore East', 'Chennai Port', 'Hyderabad Tech'];
+        const locations = [
+            'Kothrud, Pune', 'Baner, Pune', 'Hauz Khas, Delhi',
+            'Indiranagar, Bangalore', 'Adyar, Chennai', 'Banjara Hills, Hyderabad',
+            'Viman Nagar, Pune', 'Jubilee Hills, Hyderabad', 'Whitefield, Bangalore',
+            'DLF Phase 3, Gurgaon', 'Powai, Mumbai', 'Koramangala, Bangalore'
+        ];
         const stations = [];
 
         for (let i = 0; i < 15; i++) {
-            const id = 'STN-' + Math.floor(Math.random() * 9000 + 1000);
             const loc = locations[Math.floor(Math.random() * locations.length)];
+            const regionCode = loc.split(', ')[1]?.substring(0, 2).toUpperCase() || 'IN';
+            const id = `AQI-${regionCode}-${Math.floor(Math.random() * 900 + 100)}`;
             const aqi = Math.floor(Math.random() * 250) + 20;
             const status = Math.random() > 0.1 ? 'Online' : 'Offline';
-            const uptime = (Math.random() * 100).toFixed(1) + '%';
+            const uptime = (Math.random() * 15 + 85).toFixed(1) + '%'; // Realistic uptime 85-100%
 
             stations.push({ id, loc, aqi, status, uptime });
         }
@@ -77,9 +84,31 @@ document.addEventListener('DOMContentLoaded', () => {
         `).join('');
     }
 
+    function populateActivityLog() {
+        const logs = [
+            { user: 'Rohan M.', action: 'Station Reset', target: 'AQI-PU-452', time: '2 mins ago' },
+            { user: 'Priya S.', action: 'Alert Triggered', target: 'Mumbai Central', time: '14 mins ago' },
+            { user: 'System', action: 'API Sync', target: 'OpenWeather Map', time: '41 mins ago' },
+            { user: 'Amit K.', action: 'New User Registered', target: 'Pune North', time: '1 hr ago' },
+            { user: 'System', action: 'DB Backup', target: 'Primary Node', time: '2 hrs ago' }
+        ];
+
+        const logContainer = document.getElementById('activityLogBody');
+        if (logContainer) {
+            logContainer.innerHTML = logs.map(l => `
+                <div class="log-entry">
+                    <span class="log-user">${l.user}</span>
+                    <span class="log-action">${l.action}</span>
+                    <span class="log-target">${l.target}</span>
+                    <span class="log-time">${l.time}</span>
+                </div>
+            `).join('');
+        }
+    }
+
     function updateStats() {
         // Randomly nudge some values to make it look live
-        const loadVal = Math.floor(Math.random() * 10) + 20;
+        const loadVal = Math.floor(Math.random() * 8) + 30; // Nudge around 30-38%
         const loadProgress = document.querySelector('.load-progress');
         const loadText = document.querySelector('.stat-card:nth-child(3) .stat-value');
 
